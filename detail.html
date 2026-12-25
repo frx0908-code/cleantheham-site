@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
-/* Plan: 공간 고르기 → 기준 → 청소별 필요 상황 → 전후 사례 → 왜 우리(불만 → 약속) → 해결 과정 → 견적·추가요금 안내. 색 3가지 · 글자 크기 3가지. 한 가지 밝은 테마를 의도적으로 고정. */
+/* 살펴보기: 공간 탭 → 청소 종류별 전후 사진 + 작업 내용 → 견적. 그 외 설득 내용은 첫 페이지에. Old plan: 공간 고르기 → 기준 → 청소별 필요 상황 → 전후 사례 → 왜 우리(불만 → 약속) → 해결 과정 → 견적·추가요금 안내. 색 3가지 · 글자 크기 3가지. 한 가지 밝은 테마를 의도적으로 고정. */
 :root{color-scheme:light;--green:#1D7A63;--navy:#10252A;--white:#FFFFFF;--n70:rgba(16,37,42,.72);--n18:rgba(16,37,42,.18);--n12:rgba(16,37,42,.12);--n04:rgba(16,37,42,.04);--g12:#E4F0EC;--w75:rgba(255,255,255,.78);--mint:#7FD4B8;--red:#FF6B5B;--l:clamp(32px,4.4vw,44px);--m:24px;--s:16px;--font:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
@@ -41,300 +41,55 @@ a{color:inherit}:focus-visible{outline:3px solid var(--green);outline-offset:3px
 </style>
 </head>
 <body>
-
 <style>
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--white);border-bottom:1px solid var(--n12)}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
-.logo{display:flex;align-items:baseline;gap:10px;text-decoration:none}.logo b{font-size:var(--m);letter-spacing:-.02em}.logo b span{color:var(--green)}.logo small{font-size:var(--s);color:var(--n70)}
-nav ul{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:24px;font-weight:500}nav a{text-decoration:none}nav a:hover{color:var(--green)}
-.menu-btn{display:none;min-width:44px;min-height:44px;border:1px solid var(--n12);border-radius:12px;background:var(--white);color:var(--navy);cursor:pointer}
-@media (max-width:900px){.logo small{display:none}.menu-btn{display:inline-flex;align-items:center;justify-content:center}nav ul{display:none}nav.open ul{display:flex;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:0;background:var(--white);border-bottom:1px solid var(--n12);padding:8px 20px 16px}nav.open ul a{display:flex;align-items:center;min-height:48px}nav.open ul .btn{margin-top:8px}}
+header{position:sticky;top:0;z-index:20;background:var(--white);border-bottom:1px solid var(--n12)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.logo{display:flex;align-items:baseline;gap:10px;text-decoration:none}.logo b{font-size:var(--m);letter-spacing:-.02em}.logo b span{color:var(--green)}
+.bar .btn{min-height:42px;padding:0 16px}
+.top{padding-block:48px 8px}
+.tabs{position:sticky;top:64px;z-index:15;background:var(--white);border-bottom:1px solid var(--n12)}
+.tabs .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:12px;scrollbar-width:none}.tabs .wrap::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--n12);background:var(--white);color:var(--navy);font:inherit;font-weight:500;cursor:pointer}
+.chip[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:var(--white);font-weight:700}
+.list{padding-block:32px 72px;display:flex;flex-direction:column;gap:20px}
+.item{border:1px solid var(--n12);border-radius:18px;overflow:hidden;background:var(--white);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.shots{background:var(--n04);display:flex;flex-direction:column;gap:8px;padding:12px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:12px;overflow:hidden}
+.pair span{aspect-ratio:4/3;background:var(--n18) center/cover;display:flex;align-items:flex-end;padding:8px 10px;font-weight:700;color:var(--white);text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.pair span+span{justify-content:flex-end;background-color:var(--g12)}
+.pair.empty span{color:var(--n70);text-shadow:none;aspect-ratio:8/3}
+footer{background:var(--navy);color:var(--w75);border-top:1px solid rgba(255,255,255,.12);padding-block:40px 120px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}footer b{font-size:var(--m);color:var(--white)}
+@media (min-width:761px){footer{padding-block:40px}}
+.cap{font-size:15px;color:var(--n70);padding:0 2px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin}
+.thumbs button{flex:none;width:84px;aspect-ratio:4/3;border-radius:8px;border:2px solid transparent;background:center/cover;cursor:pointer;padding:0}
+.thumbs button[aria-pressed="true"]{border-color:var(--green)}
+.info{padding:24px;display:flex;flex-direction:column;gap:14px}
+.info h3{font-size:var(--m)}
+.when{font-weight:700;color:var(--green)}
+.does{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.does li{display:flex;gap:10px;align-items:flex-start}.does svg{flex:none;margin-top:3px}
+.info .btn{margin-top:auto;align-self:flex-start;min-height:44px;padding:0 18px}
+.extras{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:18px 20px;border-radius:14px;background:var(--n04)}.extras b{margin-right:6px}.extras span{padding:6px 12px;border-radius:999px;background:var(--white);border:1px solid var(--n12)}.extras small{flex-basis:100%;color:var(--n70);font-size:var(--s)}
+.mbar{display:none}
+@media (max-width:760px){.item{grid-template-columns:1fr}.top{padding-block:32px 4px}
+ .mbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--white);border-top:1px solid var(--n12);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}.mbar .btn{min-height:48px;padding:0 10px}}
 </style>
 <header>
   <div class="wrap bar">
-    <a class="logo" href="index.html"><b>맑은<span>더함</span></b><small>공간에 깨끗함을 더합니다</small></a>
-    <nav id="nav" aria-label="주요 메뉴">
-      <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="navList" aria-label="메뉴 열기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
-      <ul id="navList">
-        <li><a href="#guide">청소 분야</a></li>
-        <li><a href="#cases">시공 사례</a></li>
-        <li><a href="#why">왜 맑은더함</a></li>
-        <li><a href="#process">해결 과정</a></li>
-        <li><a class="btn primary" href="#quote" style="min-height:44px;padding:0 20px">견적 요청</a></li>
-      </ul>
-    </nav>
+    <a class="logo" href="index.html"><b>맑은<span>더함</span></b></a>
+    <a class="btn primary" href="#quote">견적 요청</a>
   </div>
 </header>
-
-<style>
-.hero{padding-block:56px 72px}
-.hero-top{display:flex;flex-wrap:wrap;gap:48px;align-items:center}
-.hero-copy{flex:1 1 380px;display:flex;flex-direction:column;gap:20px}
-.slogan{font-size:var(--m);font-weight:700;color:var(--green)}
-.acts{display:flex;flex-wrap:wrap;gap:10px}
-.intro{line-height:1.8;letter-spacing:.01em}
-.hero .acts .btn{min-height:44px;padding:0 16px;border-radius:10px}
-.ba{flex:1.25 1 520px;margin:0;display:flex;flex-direction:column;gap:10px}
-.ba-box{position:relative;aspect-ratio:16/9;width:100%;max-width:100%;border-radius:20px;overflow:hidden;background:var(--g12);touch-action:pan-y}
-.ba-before{position:absolute;inset:0;background:var(--n18);clip-path:inset(0 calc(100% - var(--pos,50%)) 0 0)}
-.ba-tag{position:absolute;top:18px;padding:4px 14px;border-radius:999px;font-weight:700;color:var(--white)}.ba-tag.b{left:18px;background:var(--navy)}.ba-tag.a{right:18px;background:var(--green)}
-.ba-line{position:absolute;top:0;bottom:0;left:var(--pos,50%);width:3px;margin-left:-1.5px;background:var(--white);pointer-events:none}
-.ba-knob{position:absolute;top:50%;left:var(--pos,50%);width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:var(--white);display:flex;align-items:center;justify-content:center;pointer-events:none}
-.ba-note{position:absolute;bottom:16px;left:0;right:0;text-align:center;pointer-events:none}
-.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
-.ba-box:has(input:focus-visible){outline:3px solid var(--green);outline-offset:3px}
-.ba-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
-.pair span.ph{background-size:cover;background-position:center;color:var(--white);text-shadow:0 1px 4px rgba(0,0,0,.6)}
-
-.fields{margin-top:48px;display:flex;flex-direction:column;gap:16px}
-.fields-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
-.field-grid{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}
-.field{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;border:1px solid var(--n12);background:var(--white);text-align:left;font:inherit;color:inherit;padding:0;cursor:pointer;scroll-snap-align:start}
-.snav{display:none;gap:8px}.snav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--n12);background:var(--white);color:var(--navy);cursor:pointer;font:inherit;font-weight:700}
-@media (max-width:1100px){.field-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}.field{flex:0 0 200px}.snav{display:flex}}
-@media (max-width:900px){.hero .wrap{display:flex;flex-direction:column}.hero-top{display:contents}.hero-copy{order:1}.fields{order:2;margin-top:36px}.ba{order:3;margin-top:36px}.hero{padding-block:40px 56px}}
-.field .pair{height:96px}.field .pair span{padding:6px 8px}
-.field b{padding:14px 16px 8px}.subs{list-style:none;margin:0;padding:0 16px 16px;display:flex;flex-direction:column;gap:4px;font-size:var(--s);color:var(--n70)}.subs li::before{content:'· ';color:var(--green)}
-.field:hover b{color:var(--green)}
-</style>
 <main id="top">
-<section class="hero">
-  <div class="wrap">
-    <div class="hero-top">
-      <div class="hero-copy">
-        <p class="eyebrow">인천 · 서울 · 경기 종합 청소</p>
-        <h1>“와, 진짜 깨끗하다.”<br>그 한마디를 위해</h1>
-        <p class="slogan">공간에 깨끗함을 더합니다</p>
-        <p class="muted intro">싸게, 많이 하는 청소가 아니라<br>한 집을 제대로 하는 청소를 합니다.<br>일하는 분께는 제값을,<br>고객님께는 다시 손댈 일 없는 결과를.</p>
-        <div class="acts">
-          <a class="btn primary" href="#quote">견적 요청하기</a>
-          <a class="btn line" href="#cases">시공 사례 보기</a>
-        </div>
-      </div>
-      <figure class="ba">
-        <div class="ba-box" id="baBox">
-          <img class="ba-img" src="ba-room-after.jpg" alt="인테리어 후 청소를 마친 거실" width="1280" height="720"><div class="ba-before"><img class="ba-img" src="ba-room-before.jpg" alt="청소 전 거실. 보양재와 공사 자재가 남아 있음" width="1280" height="720"></div>
-          <span class="ba-tag b">시공 전</span><span class="ba-tag a">시공 후</span>
-          <div class="ba-line"></div>
-          <div class="ba-knob"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10252A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6"></path><path d="M15 6l6 6-6 6"></path></svg></div>
-                    <input type="range" id="baRange" min="0" max="100" value="50" aria-label="시공 전후 비교 위치">
-        </div>
-        <figcaption class="muted">인테리어 후 청소 · 거실<br>밀어서 전후를 비교해 보세요.</figcaption>
-      </figure>
-    </div>
-
-    <div class="fields" id="fields">
-      <div class="fields-row">
-        <div style="display:flex;flex-direction:column;gap:4px"><h3>어떤 공간을 청소하세요?</h3><span class="muted">공간을 고르면 맞는 청소를 알려 드립니다.</span></div>
-        <div class="snav"><button type="button" id="fPrev" aria-label="이전 분야">‹</button><button type="button" id="fNext" aria-label="다음 분야">›</button></div>
-      </div>
-      <div class="field-grid" id="fieldGrid"></div>
-    </div>
-  </div>
-</section>
-
-<style>
-.ways{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.way{display:flex;flex-direction:column;gap:10px;padding-top:20px;border-top:3px solid var(--mint)}
-.way p{color:var(--w75)}
-.thesis{font-size:var(--l);line-height:1.35;font-weight:700;letter-spacing:-.02em;margin-bottom:48px}
-</style>
-<section class="band dark">
-  <div class="wrap">
-    <p class="eyebrow" style="margin-bottom:16px">맑은더함의 기준</p>
-    <p class="thesis">걸레가 지나간 것은<br>청소가 아닙니다.<br>들어선 사람이 깨끗하다고<br>느껴야 끝입니다.</p>
-    <div class="ways">
-      <div class="way"><h3>충분한 인원</h3><p>10평당 한 명. 서두르지 않으니 구석까지 닿습니다.</p></div>
-      <div class="way"><h3>일하는 분께 제값</h3><p>하루 한 집이면 되는 단가. 지치지 않은 손이 품질을 만듭니다.</p></div>
-      <div class="way"><h3>끝까지 책임</h3><p>어느 팀이 가든 검수와 AS는 본사가 맡습니다.</p></div>
-    </div>
-  </div>
-</section>
-
-<style>
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
-.chip{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--n12);background:var(--white);color:var(--navy);font:inherit;font-weight:500;cursor:pointer}
-.chip[aria-pressed="true"],.chip[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:var(--white);font-weight:700}
-.g-grid{display:grid;gap:16px;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
-@media (max-width:1000px){.g-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:640px){.g-grid{grid-template-columns:1fr;gap:12px}}
-.gcard{padding:24px;border-radius:16px;border:1px solid var(--n12);background:var(--white);display:flex;flex-direction:column;gap:14px}
-.when{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:12px;background:var(--g12)}
-.when span{font-weight:700;color:var(--green)}.when b{font-weight:700;line-height:1.45;text-wrap:balance}.gcard>p{text-wrap:pretty}
-.does{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.does li{padding:2px 10px;border-radius:8px;border:1px solid var(--n12)}
-.gacts{margin-top:auto;padding-top:16px;border-top:1px solid var(--n12);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.glink{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--green);background:var(--green);color:var(--white);font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;transition:background .15s,color .15s}
-.glink.sub{background:var(--g12);border-color:var(--g12);color:var(--green)}
-.glink:hover{background:#17624F;border-color:#17624F}.glink.sub:hover{background:var(--green);border-color:var(--green);color:var(--white)}
-.extras{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:18px 20px;border-radius:14px;background:var(--n04)}.extras b{margin-right:6px}.extras span{padding:6px 12px;border-radius:999px;background:var(--white);border:1px solid var(--n12)}.extras small{flex-basis:100%;color:var(--n70);font-size:var(--s)}
-</style>
-<section class="band" id="guide">
-  <div class="wrap">
-    <div class="head">
-      <p class="eyebrow">공간별 청소 안내</p>
-      <h2>우리 공간엔<br>어떤 청소가 맞을까요?</h2>
-      <p class="muted">언제 필요한지, 무엇을 하는지 먼저 보세요.</p>
-    </div>
-    <div class="filters" role="tablist" aria-label="공간 고르기" id="gTabs"></div>
-    <div class="g-grid" id="gGrid" role="tabpanel"></div>
-    <div class="extras" id="extras"></div>
-  </div>
-</section>
-
-<style>
-.case{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;border:1px solid var(--n12);background:var(--white);text-align:left;font:inherit;color:inherit;padding:0;cursor:pointer}
-.case .pair{height:180px}.case-body{padding:20px;display:flex;flex-direction:column;gap:4px}
-.cat{font-weight:700;color:var(--green)}.case-title{font-weight:700}.case:hover .case-title{color:var(--green)}
-.reviews{margin-top:56px;display:flex;flex-direction:column;gap:16px}
-.review{padding:24px;border-radius:16px;border:1px dashed var(--n18);background:var(--white);display:flex;flex-direction:column;gap:8px}
-</style>
-<section class="band tint" id="cases">
-  <div class="wrap">
-    <div class="head">
-      <h2>시공 전후 사례</h2>
-      <p class="muted">모든 현장을 같은 기준으로 기록합니다.<br>범위, 인원, 체크리스트, 같은 각도의 전후 사진까지.</p>
-    </div>
-    <div class="filters" role="group" aria-label="공간으로 거르기" id="filters"></div>
-    <div class="grid g3" id="caseGrid"></div>
-    <div class="reviews">
-      <h3>고객 후기</h3>
-      <div class="grid g3">
-        <div class="review"><span class="cat">[청소 분야 · 지역]</span><p class="muted">[실제 고객 후기를 받아 넣는 자리입니다]</p></div>
-        <div class="review"><span class="cat">[청소 분야 · 지역]</span><p class="muted">[실제 고객 후기를 받아 넣는 자리입니다]</p></div>
-        <div class="review"><span class="cat">[청소 분야 · 지역]</span><p class="muted">[실제 고객 후기를 받아 넣는 자리입니다]</p></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<style>
-.stats{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-bottom:56px}
-.bars{display:flex;flex-direction:column;gap:14px}
-.barrow{display:grid;grid-template-columns:9em minmax(0,1fr) 4em;gap:12px;align-items:center}
-.track{height:28px;background:var(--n04);border-radius:6px;overflow:hidden}.fill{height:100%;background:var(--navy);border-radius:6px}
-.barrow:first-child .fill{background:var(--green)}
-.num{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
-.grow{display:flex;align-items:flex-end;gap:24px}.grow div{display:flex;flex-direction:column}
-.big{font-size:var(--l);font-weight:700;line-height:1.1;color:var(--green);font-variant-numeric:tabular-nums}
-.src{font-size:var(--s);color:var(--n70)}
-.ask{font-size:var(--m);font-weight:700;margin:8px 0 20px}
-.punch{margin-top:8px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14);font-size:var(--m);font-weight:700;line-height:1.4}
-#why .head h2{font-size:clamp(36px,5vw,52px)}
-#why .hurt{color:var(--red)}
-#why .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:var(--white)}
-#why .track{background:rgba(255,255,255,.1)}#why .fill{background:rgba(255,255,255,.55)}#why .barrow:first-child .fill{background:var(--red)}
-#why .barrow:first-child .num,#why .barrow:first-child>span:first-child{color:var(--red);font-weight:700}
-#why .big{color:var(--red)}#why .eyebrow{color:var(--mint)}
-#why .src{color:var(--w75)}
-#why .promise{border-color:rgba(255,255,255,.14)}
-#why .pain{background:#0A191D;color:var(--white);position:relative;padding-left:56px}
-#why .pain::before{content:"\201C";position:absolute;left:20px;top:14px;font-size:var(--l);line-height:1;font-weight:700;color:var(--red)}
-#why .pain q{quotes:none}
-#why .fix{background:var(--white);color:var(--navy)}#why .fix .muted{color:var(--n70)}#why .fix .lab{color:var(--green)}
-.promises{display:flex;flex-direction:column;gap:14px}
-.promise{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);border-radius:16px;overflow:hidden;border:1px solid var(--n12)}
-.pain{padding:24px 26px;background:var(--n04);display:flex;flex-direction:column;justify-content:center}
-.pain q{font-size:var(--m);line-height:1.4;font-weight:700;quotes:"\201C" "\201D"}
-.fix{padding:24px 26px;background:var(--white);display:flex;flex-direction:column;gap:6px}
-.fix .lab{font-weight:700;color:var(--green)}.fix b{font-weight:700}
-@media (max-width:640px){.promise{grid-template-columns:1fr}.pain,.fix{padding:20px}#why .pain{padding-left:46px}#why .pain::before{left:16px}.barrow{grid-template-columns:7em minmax(0,1fr) 3.5em}.stats{gap:20px}}
-</style>
-<section class="band dark" id="why">
-  <div class="wrap">
-    <div class="head">
-      <h2>왜 맑은더함에<br>청소를 맡겨야 할까요?</h2>
-      <p class="muted">청소를 맡긴 분들이 가장 많이 겪은 <b class="hurt">피해</b>부터 보세요.</p>
-    </div>
-    <div class="stats">
-      <div class="card">
-        <h3>청소 서비스 <span class="hurt">피해</span> 이유</h3>
-        <div class="bars">
-          <div class="barrow"><span>서비스 품질 미흡</span><div class="track"><div class="fill" style="width:42.8%"></div></div><span class="num">42.8%</span></div>
-          <div class="barrow"><span>추가 비용 요구</span><div class="track"><div class="fill" style="width:20.5%"></div></div><span class="num">20.5%</span></div>
-          <div class="barrow"><span>파손 · 분실</span><div class="track"><div class="fill" style="width:15%"></div></div><span class="num">15.0%</span></div>
-        </div>
-        <p class="punch">싼 견적의 추가금, <span class="hurt">결국 고객님이 냅니다.</span></p>
-      </div>
-      <div class="card">
-        <h3>입주청소 <span class="hurt">피해</span>구제 신청</h3>
-        <div class="grow"><div><span class="muted">2022년</span><span style="font-size:var(--m);font-weight:700">91건</span></div><div><span class="muted">2026년 9월까지</span><span class="big">339건</span></div></div>
-        <p class="muted">싼 견적, 현장 추가금. <b class="hurt">피해</b>는 4년 새 3.7배로 늘었습니다.</p>
-      </div>
-    </div>
-    <p class="ask">이런 일, 겪어 보셨나요?</p>
-    <div class="promises">
-      <div class="promise"><div class="pain"><q>청소 끝났다는데, 어디를 봐야 할지 모르겠어요.</q></div><div class="fix"><span class="lab">맑은더함은</span><b>확인할 곳을 체크리스트로 드리고, 함께 봅니다</b><span class="muted">창틀 레일, 수납장 안, 몰딩 도배풀까지. 확인하신 뒤에 잔금을 받고, 못 오시면 사진으로 보여 드립니다.</span></div></div>
-      <div class="promise"><div class="pain"><q>두 명이 금방 끝내고 갔는데, 구석은 그대로였어요.</q></div><div class="fix"><span class="lab">맑은더함은</span><b>평수에 맞는 인원이 서두르지 않습니다</b><span class="muted">10평당 한 명이 기준입니다. 시간에 쫓기지 않아야 구석까지 닿습니다.</span></div></div>
-      <div class="promise"><div class="pain"><q>안내받은 금액과 끝나고 낸 금액이 달랐어요.</q></div><div class="fix"><span class="lab">맑은더함은</span><b>견적서 금액이 마지막 금액입니다</b><span class="muted">범위는 견적서에 적고, 범위 밖 작업은 시작 전에 여쭤보고 동의하실 때만 합니다.</span></div></div>
-      <div class="promise"><div class="pain"><q>누가 오는지도 모르고, 현장을 지킬 수도 없었어요.</q></div><div class="fix"><span class="lab">맑은더함은</span><b>어떤 팀장님이 오는지 미리 압니다</b><span class="muted">사진, 경력, 작업 스타일을 작업 전에 보내 드립니다. 현장에 없어도 안심하고 맡기세요.</span></div></div>
-      <div class="promise"><div class="pain"><q>안 된 곳이 있어 AS를 요청했는데, 서로 미루고 연락이 없어요.</q></div><div class="fix"><span class="lab">맑은더함은</span><b>돈 받았다고 끝이 아닙니다</b><span class="muted">연락 창구는 본사 하나. 체크리스트 범위 안의 미흡한 곳은 7일 안에 말씀하시면 끝까지 처리합니다.</span></div></div>
-    </div>
-    <p class="src" style="margin-top:20px">통계 출처: 한국소비자원 피해구제 자료(언론 보도 인용)</p>
-  </div>
-</section>
-
-<style>
-.check-wrap{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start;margin-top:72px}
-.check-copy{flex:1 1 320px;display:flex;flex-direction:column;gap:14px}
-.checklist{flex:1 1 420px;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.checklist li{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:14px;background:var(--white);border:1px solid var(--n12)}
-.checklist svg{flex:none;margin-top:2px}
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));counter-reset:s}
-@media (max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.solved{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin-top:auto;padding-top:12px;border-top:1px solid var(--n12)}
-.solved .sl{font-weight:700;color:var(--green)}.solved s{color:#C2412F;text-decoration-thickness:2px}
-.steps li{padding:24px;border-radius:16px;background:var(--white);border:1px solid var(--n12);display:flex;flex-direction:column;gap:6px;counter-increment:s}
-.steps li::before{content:counter(s);font-size:var(--m);font-weight:700;color:var(--green)}
-.lead{padding:24px;border-radius:18px;background:var(--white);border:1px solid var(--n12);display:flex;flex-direction:column;gap:14px}
-.lead-top{display:flex;gap:16px;align-items:center}
-.lead-name{display:flex;flex-direction:column;gap:2px}.lead-name b{font-size:var(--m);line-height:1.3}
-.fields-of{display:flex;flex-wrap:wrap;gap:6px}.fields-of span{padding:2px 10px;border-radius:8px;border:1px solid var(--n12)}
-.only-m{display:none}@media (max-width:640px){.only-m{display:block}}
-.team-grid{display:grid;gap:20px;grid-template-columns:repeat(3,minmax(0,1fr))}
-@media (max-width:1000px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:640px){.team-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:6px}.team-grid .lead{flex:0 0 84%;scroll-snap-align:start}}
-.style-line{display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:1px solid var(--n12)}.style-line b{color:var(--green)}
-.avatar{width:72px;height:72px;flex:none;border-radius:50%;background:var(--n18);display:flex;align-items:center;justify-content:center}
-@media (max-width:640px){.steps{grid-template-columns:1fr;gap:10px}.steps li{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:12px;padding:16px 18px}.steps li::before{grid-row:span 3;line-height:1.2}.solved{margin-top:8px}.checklist li{padding:14px 16px}}
-</style>
-<section class="band tint" id="process">
-  <div class="wrap">
-    <div class="head">
-      <p class="eyebrow">해결 과정</p>
-      <h2>그래서 맑은더함을<br>선택해야 하는 이유입니다</h2>
-      <p class="muted">앞에서 본 피해, 단계마다 하나씩 막습니다.</p>
-    </div>
-    <ol class="steps">
-      <li><b>상담 · 현장 확인</b><span class="muted">평수와 구조를 보고 인원을 정합니다.</span><span class="solved"><span class="sl">막는 피해</span><s>적은 인원, 급한 마무리</s></span></li>
-      <li><b>범위가 적힌 견적서</b><span class="muted">항목, 인원, 시간을 적습니다. 이 금액이 끝입니다.</span><span class="solved"><span class="sl">막는 피해</span><s>안내와 다른 청구</s></span></li>
-      <li><b>담당 팀장 안내</b><span class="muted">전날 팀장님 사진과 작업 스타일을 보내 드립니다.</span><span class="solved"><span class="sl">막는 피해</span><s>누가 올지 모르는 불안</s></span></li>
-      <li><b>작업</b><span class="muted">체크리스트대로, 위에서 아래로 진행합니다.</span><span class="solved"><span class="sl">막는 피해</span><s>걸레만 지나간 청소</s></span></li>
-      <li><b>함께 검수</b><span class="muted">체크리스트로 같이 보고 잔금을 받습니다.</span><span class="solved"><span class="sl">막는 피해</span><s>어디를 볼지 모르는 검수</s></span></li>
-      <li><b>AS (7일 이내)</b><span class="muted">본사가 직접 받고 끝까지 처리합니다.</span><span class="solved"><span class="sl">막는 피해</span><s>서로 미루는 AS</s></span></li>
-    </ol>
-    <div class="check-wrap" id="checkbox">
-      <div class="check-copy">
-        <p class="eyebrow">5단계에서 함께 보는 체크리스트</p>
-        <h2>어디를 확인해야 할지<br>몰라도 괜찮습니다</h2>
-        <p class="muted">놓치기 쉬운 곳을 목록으로 드립니다.<br>하나라도 걸리면 그 자리에서 다시 합니다.</p><p class="muted">입주 청소 기준 예시</p>
-      </div>
-      <ul class="checklist" id="checklist"></ul>
-    </div>
-    <div style="margin-top:56px;display:flex;flex-direction:column;gap:16px">
-      <h3 id="team">어떤 팀장님이 오실까요?</h3>
-      <p class="muted">배정된 팀장님의 사진과 작업 스타일을 미리 보내 드립니다.</p><p class="muted only-m">옆으로 넘겨 보세요.</p>
-      <div class="team-grid">
-        <div class="lead"><div class="lead-top"><div class="avatar" aria-hidden="true">사진</div><div class="lead-name"><b>왕동호 팀장</b><span class="muted">경력 5년</span></div></div><div class="fields-of"><span>입주</span><span>준공</span><span>식당 후드</span></div><div class="style-line"><b>상황 맞춤형</b><span class="muted">현장 상황에 맞춰 속도와 꼼꼼함을 조절합니다. 젊은 작업자들과 호흡이 잘 맞습니다.</span></div></div>
-        <div class="lead"><div class="lead-top"><div class="avatar" aria-hidden="true">사진</div><div class="lead-name"><b>왕종욱 팀장</b><span class="muted">경력 10년</span></div></div><div class="fields-of"><span>입주</span><span>준공</span><span>식당 후드</span><span>외벽</span><span>주차장</span></div><div class="style-line"><b>빠르고 안정적</b><span class="muted">10년 경력으로 품질을 지키면서 빠르게 끝냅니다. 큰 건물 준공, 인원이 많은 현장에 강합니다.</span></div></div>
-        <div class="lead"><div class="lead-top"><div class="avatar" aria-hidden="true">사진</div><div class="lead-name"><b>여인철 팀장</b><span class="muted">경력 3년</span></div></div><div class="fields-of"><span>입주</span><span>준공</span></div><div class="style-line"><b>기본에 충실</b><span class="muted">입주 청소를 중심으로 기본기를 다져 왔습니다. 고객 입장에서 생각하며 작업합니다.</span></div></div>
-        <div class="lead"><div class="lead-top"><div class="avatar" aria-hidden="true">사진</div><div class="lead-name"><b>남승호 팀장</b><span class="muted">경력 4년</span></div></div><div class="fields-of"><span>입주</span><span>정기 청소</span></div><div class="style-line"><b>디테일 집중</b><span class="muted">눈에 보이고 손이 닿는 곳을 더 꼼꼼하게 챙깁니다. 작은 부분까지 만족하실 수 있게 합니다.</span></div></div>
-        <div class="lead"><div class="lead-top"><div class="avatar" aria-hidden="true">사진</div><div class="lead-name"><b>남궁현 팀장</b><span class="muted">경력 5년</span></div></div><div class="fields-of"><span>입주</span><span>준공</span><span>식당 후드</span><span>유리창</span></div><div class="style-line"><b>폭넓은 현장</b><span class="muted">주방 기름때부터 유리창까지 여러 분야를 고르게 다룹니다. 한 현장에서 여러 작업이 필요할 때 든든합니다.</span></div></div>
-        <div class="lead"><div class="lead-top"><div class="avatar" aria-hidden="true">사진</div><div class="lead-name"><b>안효성 팀장</b><span class="muted">경력 4년</span></div></div><div class="fields-of"><span>바닥</span><span>마루 코팅 · 왁싱</span><span>대리석</span></div><div class="style-line"><b>바닥 마감</b><span class="muted">바닥재에 맞는 약품과 장비로 광택까지 살립니다. 마루, 대리석처럼 손상되기 쉬운 바닥을 맡깁니다.</span></div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
+<section class="top"><div class="wrap head" style="margin-bottom:16px">
+  <h2>공간별 청소, 전후로 보세요</h2>
+  <p class="muted">공간을 고르면 청소 종류별 전후 사진과 작업 내용이 나옵니다.</p>
+</div></section>
+<nav class="tabs" aria-label="공간 고르기"><div class="wrap" role="tablist" id="tabs"></div></nav>
+<section><div class="wrap list" id="list" role="tabpanel"></div></section>
+<section style="padding-bottom:72px"><div class="wrap"><div class="extras" id="extras"></div></div></section>
 <style>
 .quote{display:flex;flex-wrap:wrap;gap:40px}
 .quote-copy{flex:1 1 360px;display:flex;flex-direction:column;gap:20px}
@@ -404,24 +159,6 @@ textarea{min-height:96px;resize:vertical}
   </div>
 </section>
 </main>
-
-<style>
-footer{background:var(--navy);color:var(--w75);border-top:1px solid rgba(255,255,255,.12);padding-block:40px 120px}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}footer b{font-size:var(--m);color:var(--white)}
-@media (min-width:901px){footer{padding-block:40px}}
-.mbar{display:none}
-@media (max-width:900px){.mbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--white);border-top:1px solid var(--n12);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}.mbar .btn{min-height:48px;padding:0 12px}}
-dialog{border:0;padding:0;border-radius:20px;width:min(920px,calc(100% - 24px));max-height:calc(100% - 48px);color:var(--navy);background:var(--white)}
-dialog::backdrop{background:rgba(16,37,42,.55)}
-.dlg{display:flex;flex-direction:column;gap:28px;padding:32px}@media (max-width:480px){.dlg{padding:20px}}
-.dlg-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
-.x{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--n12);background:var(--white);color:var(--navy);cursor:pointer;flex:none}
-.facts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}.fact{padding:16px;border-radius:14px;background:var(--n04);display:flex;flex-direction:column}.fact b{font-size:var(--m)}
-.scope{display:flex;flex-wrap:wrap;gap:8px}.scope span{padding:6px 14px;border-radius:999px;border:1px solid var(--n12)}
-.shot .pair{height:220px;border-radius:14px;overflow:hidden}
-@media (max-width:640px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.fact{padding:12px 14px}.shot .pair{height:160px}}
-.cta-box{padding:28px;border-radius:18px;background:var(--navy);color:var(--white);display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
-</style>
 <footer>
   <div class="wrap">
     <div style="display:flex;flex-direction:column;gap:4px"><b>맑은더함</b><span>공간에 깨끗함을 더합니다</span></div>
@@ -429,116 +166,52 @@ dialog::backdrop{background:rgba(16,37,42,.55)}
   </div>
 </footer>
 <div class="mbar"><a class="btn line" href="tel:01091870709">전화 문의</a><a class="btn primary" href="#quote">견적 요청</a></div>
-
-<dialog id="caseDlg" aria-labelledby="dlgTitle">
-  <div class="dlg">
-    <div class="dlg-top">
-      <div style="display:flex;flex-direction:column;gap:6px"><span class="cat" id="dlgCat"></span><h2 id="dlgTitle"></h2><p class="muted" id="dlgLead"></p></div>
-      <button class="x" type="button" id="dlgClose" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
-    </div>
-    <div class="facts"><div class="fact"><span class="muted">현장 상황</span><b>[평수 · 구조]</b></div><div class="fact"><span class="muted">투입 인원</span><b>[N]명</b></div><div class="fact"><span class="muted">작업 시간</span><b>[N]시간</b></div><div class="fact"><span class="muted">담당 팀장</span><b>[팀장 이름]</b></div></div>
-    <div style="display:flex;flex-direction:column;gap:12px"><h3>작업 범위</h3><div class="scope" id="dlgScope"></div></div>
-    <div style="display:flex;flex-direction:column;gap:16px"><h3>전후 사진</h3><div style="display:flex;flex-direction:column;gap:16px" id="dlgShots"></div></div>
-    <div class="cta-box"><div style="display:flex;flex-direction:column;gap:4px;flex:1 1 280px"><h3>이런 청소가 필요하신가요?</h3><span style="color:var(--w75)">사진 몇 장이면 범위와 인원이 적힌 견적서로 답해 드립니다.</span></div><button class="btn light" type="button" id="dlgCta">이 청소 견적 요청하기</button></div>
-  </div>
-</dialog>
-
 <script>
 {
+const P=(n,b,a)=>({n,b,a});
 const FIELDS=[
  {id:'home',name:'집 청소',subs:[
-  {n:'입주 청소',when:'새 집에 들어가기 전, 짐이 들어오기 전',why:'신축은 공사 분진이, 살던 집은 전 사람의 생활 때가 남아 있습니다. 집이 비어 있을 때 해야 수납장 안과 구석까지 닿습니다.',does:['공사 분진 · 생활 때','수납장 · 붙박이장 안','창틀 · 샷시','욕실 · 주방']},
-  {n:'이사 청소',when:'살던 집을 비우고 나갈 때',why:'짐을 빼야 보이는 가구 자리 먼지와 묵은 때가 있습니다. 다음 사람에게 깨끗하게 넘겨야 할 때 맡기세요.',does:['가구 자리 먼지','주방 기름때','욕실 물때','베란다']},
-  {n:'거주 청소',when:'살고 있는 집을 한 번에 대청소하고 싶을 때',why:'매일 하는 청소로는 손이 안 닿는 곳이 있습니다. 짐은 그대로 두고, 쌓인 때만 걷어 냅니다.',does:['주방 후드 · 기름때','욕실 물때 · 곰팡이','가구 위 · 뒤 먼지']},
-  {n:'인테리어 후 청소',when:'도배, 바닥, 부분 공사가 끝난 뒤',why:'공사 분진은 며칠 동안 계속 내려앉습니다. 몰딩 위와 수납장 안쪽 분진은 일반 청소로 잘 빠지지 않습니다.',does:['몰딩 도배풀','미세 분진 2회','수납장 안쪽','창틀']}]},
+  {n:'입주 청소',when:'새 집에 들어가기 전, 짐이 들어오기 전',does:['공사 분진 · 생활 때 제거','수납장 · 붙박이장 안','창틀 · 샷시 레일','욕실 · 주방 물때']},
+  {n:'이사 청소',when:'살던 집을 비우고 나갈 때',does:['가구 자리 먼지','주방 기름때','욕실 물때','베란다']},
+  {n:'거주 청소',when:'살고 있는 집을 한 번에 대청소하고 싶을 때',does:['주방 후드 · 기름때','욕실 물때 · 곰팡이','가구 위 · 뒤 먼지']},
+  {n:'인테리어 후 청소',when:'도배, 바닥, 부분 공사가 끝난 뒤',does:['보양재 · 남은 자재 정리','바닥 미세 분진','몰딩 도배풀 · 창틀','주방 상판 · 수납장 안쪽'],
+   photos:[P('거실 창가','ba-room-before.jpg','ba-room-after.jpg'),P('거실','ba-living-before.jpg','ba-living-after.jpg'),P('주방','ba-kitchen-before.jpg','ba-kitchen-after.jpg'),P('복도','ba-hall-before.jpg','ba-hall-after.jpg')]}]},
  {id:'biz',name:'상가 · 사무실',subs:[
-  {n:'준공 청소',when:'새 건물, 새 매장 공사가 끝나고 문 열기 전',why:'시멘트물, 페인트, 보호 필름이 남아 있으면 오픈 첫날 인상이 달라집니다.',does:['바닥 시멘트물 · 페인트','보호 필름 · 유리 스티커','천장 · 조명','화장실']},
-  {n:'상가 청소',when:'매장을 옮기거나, 영업 중 쌓인 때를 정리할 때',why:'손님이 먼저 보는 곳은 바닥, 출입문, 진열대입니다. 영업 일정에 맞춰 날짜를 잡습니다.',does:['매장 바닥','출입문 · 전면 유리','진열대 주변','화장실']},
-  {n:'사무실 정기 청소',when:'직원들이 청소에 시간을 쓰지 않았으면 할 때',why:'주 1회부터, 정해진 날에 정해진 범위를 같은 기준으로 관리합니다.',does:['사무 공간','탕비실','화장실','회의실']}]},
+  {n:'준공 청소',when:'새 건물, 새 매장 공사가 끝나고 문 열기 전',does:['바닥 시멘트물 · 페인트','보호 필름 · 유리 스티커','천장 · 조명','화장실']},
+  {n:'상가 청소',when:'매장을 옮기거나 영업 중 쌓인 때를 정리할 때',does:['매장 바닥','출입문 · 전면 유리','진열대 주변','화장실']},
+  {n:'사무실 정기 청소',when:'직원들이 청소에 시간을 쓰지 않았으면 할 때',does:['사무 공간','탕비실','화장실','회의실']}]},
  {id:'kitchen',name:'식당 주방',subs:[
-  {n:'식당 후드 청소',when:'연기가 잘 안 빠지고 후드에서 기름이 떨어질 때',why:'후드와 필터에 쌓인 기름은 냄새와 연기의 원인이고, 불이 옮겨 붙기 쉽습니다.',does:['후드 외부 · 내부','필터 분리 세척','주변 벽 타일']},
-  {n:'주방 기름때 청소',when:'벽 타일과 조리대가 닦아도 끈적일 때',why:'기름때는 매일 닦아도 조금씩 쌓입니다. 위생 점검이나 영업 재개 전에 한 번에 걷어 냅니다.',does:['벽 타일','조리대 · 화구 주변','선반 · 냉장고 겉면']},
-  {n:'주방 · 식당 바닥 청소',when:'주방 바닥이 미끄럽고, 홀 바닥이 검게 변했을 때',why:'기름과 음식물이 바닥에 배면 미끄럽고 냄새가 납니다. 배수로(트렌치)까지 함께 닦아야 냄새가 줄어듭니다.',does:['주방 바닥 기름막','배수로 · 배수구','홀 바닥 · 테이블 아래']}]},
+  {n:'식당 후드 청소',when:'연기가 잘 안 빠지고 후드에서 기름이 떨어질 때',does:['후드 외부 · 내부','필터 분리 세척','주변 벽 타일']},
+  {n:'주방 기름때 청소',when:'벽 타일과 조리대가 닦아도 끈적일 때',does:['벽 타일','조리대 · 화구 주변','선반 · 냉장고 겉면']},
+  {n:'주방 · 식당 바닥 청소',when:'주방 바닥이 미끄럽고 홀 바닥이 검게 변했을 때',does:['주방 바닥 기름막','배수로 · 배수구','홀 바닥 · 테이블 아래']}]},
  {id:'out',name:'건물 외부',subs:[
-  {n:'외벽 청소',when:'빗물 자국과 먼지로 건물이 낡아 보일 때',why:'외벽은 건물의 첫인상입니다. 임대, 매매, 개업을 앞두고 있다면 먼저 챙길 곳입니다.',does:['외벽 전면 세척','빗물 · 물때 자국','간판 주변']},
-  {n:'유리창 청소',when:'손이 닿지 않는 바깥 유리가 뿌옇게 보일 때',why:'안쪽만 닦아서는 맑아지지 않습니다. 상가 전면 유리와 높은 층 창을 바깥에서 닦습니다.',does:['유리 바깥면','창틀 · 프레임','상가 전면 유리']}]},
+  {n:'외벽 청소',when:'빗물 자국과 먼지로 건물이 낡아 보일 때',does:['외벽 전면 세척','빗물 · 물때 자국','간판 주변']},
+  {n:'유리창 청소',when:'손이 닿지 않는 바깥 유리가 뿌옇게 보일 때',does:['유리 바깥면','창틀 · 프레임','상가 전면 유리']}]},
  {id:'floor',name:'바닥 관리',subs:[
-  {n:'주차장 바닥 청소',when:'기름 얼룩과 타이어 자국으로 바닥이 어두울 때',why:'입주민과 손님이 매일 지나는 곳입니다. 먼지와 기름이 쌓이면 미끄럽고 공기도 탁해집니다.',does:['기름 얼룩','타이어 자국','배수로 · 구석 먼지']},
-  {n:'마루 코팅 · 왁싱',when:'바닥 광택이 사라지고 흠집이 잘 생길 때',why:'코팅은 바닥 위에 얇은 보호막을 만듭니다. 바닥을 바꾸지 않고도 새것에 가깝게 살립니다.',does:['묵은 때 세척','바닥재에 맞는 코팅','광택 마감']},
-  {n:'대리석 연마 · 광택',when:'대리석이 뿌옇게 변하고 얼룩이 빠지지 않을 때',why:'대리석은 산성 세제에 약하고, 닦기만 해서는 광택이 돌아오지 않습니다. 표면을 연마해 다시 살립니다.',does:['표면 연마','광택 마감','줄눈 주변']}]}
+  {n:'주차장 바닥 청소',when:'기름 얼룩과 타이어 자국으로 바닥이 어두울 때',does:['기름 얼룩','타이어 자국','배수로 · 구석 먼지']},
+  {n:'마루 코팅 · 왁싱',when:'바닥 광택이 사라지고 흠집이 잘 생길 때',does:['묵은 때 세척','바닥재에 맞는 코팅','광택 마감']},
+  {n:'대리석 연마 · 광택',when:'대리석이 뿌옇게 변하고 얼룩이 빠지지 않을 때',does:['표면 연마','광택 마감','줄눈 주변']}]}
 ];
 const EXTRAS=['에어컨 · 가전 분해 세척','새집증후군 · 방역','줄눈 · 실리콘 · 탄성코트','계단 · 공용부 청소'];
-const CASES=[
- {f:'home',k:'인테리어 후 청소',title:'아파트 인테리어 후 청소',meta:'[평수] · [인원]명 · [작업 시간]',lead:'공사가 막 끝나 보양재와 자재가 그대로 남아 있던 현장이었습니다.',scope:['보양재 · 자재 정리','바닥 분진','주방 상판 · 수납장','몰딩 · 창틀','복도 · 현관'],cover:['ba-living-before.jpg','ba-living-after.jpg'],shots:[['거실','보양재와 남은 자재를 걷어 내고 바닥 분진까지 닦았습니다.','ba-living-before.jpg','ba-living-after.jpg'],['거실 창가','창틀과 바닥에 남은 공사 분진을 닦았습니다.','ba-room-before.jpg','ba-room-after.jpg'],['주방','상판 위 공구와 자재를 치우고 상판 · 수납장을 닦았습니다.','ba-kitchen-before.jpg','ba-kitchen-after.jpg'],['복도','현관에서 방까지 이어지는 바닥과 문틀 분진을 정리했습니다.','ba-hall-before.jpg','ba-hall-after.jpg']]},
- {f:'home',k:'입주 청소',title:'[지역] 신축 아파트 입주 청소',meta:'[평수] · [인원]명 · [작업 시간]',scope:['전 공간 바닥','시스템장 · 붙박이장','욕실','창틀 · 샷시','베란다'],shots:['시스템장 내부','욕실 수전','창틀 레일']},
- {f:'home',k:'거주 청소',title:'[지역] 거주 중인 집 청소',meta:'[평수] · [인원]명 · [작업 시간]',scope:['주방 기름때','욕실 물때','가구 위 · 뒤 먼지'],shots:['주방 후드','욕실','거실 바닥']},
- {f:'biz',k:'준공 청소',title:'[지역] 상가 준공 청소',meta:'[평수] · [인원]명 · [작업 시간]',scope:['바닥 시멘트물 · 페인트','전면 유리 스티커','천장 · 조명','화장실'],shots:['매장 바닥','전면 유리','화장실']},
- {f:'biz',k:'사무실 정기 청소',title:'[업종] 사무실 정기 청소',meta:'주 [N]회 · [인원]명',scope:['사무 공간','탕비실','화장실','회의실'],shots:['사무 공간','탕비실','화장실']},
- {f:'kitchen',k:'식당 후드 청소',title:'[지역] 식당 주방 후드 청소',meta:'후드 [N]대 · [인원]명',scope:['후드 외부 · 내부','필터 분리 세척','주변 벽 타일'],shots:['후드 필터','후드 내부','벽면 타일']},
- {f:'kitchen',k:'주방 · 식당 바닥 청소',title:'[지역] 식당 주방 · 홀 바닥 청소',meta:'[평수] · [인원]명',scope:['주방 바닥 기름막','배수로','홀 바닥'],shots:['주방 바닥','배수로','홀 바닥']},
- {f:'out',k:'외벽 청소',title:'[지역] 건물 외벽 · 유리창 청소',meta:'[층수] · [인원]명',scope:['외벽 전면','유리창 외부','간판 주변'],shots:['외벽 1층','유리창','간판 주변']},
- {f:'floor',k:'주차장 바닥 청소',title:'[지역] 지하 주차장 바닥 청소',meta:'[면적] · [인원]명',scope:['바닥 기름 얼룩','타이어 자국','배수로'],shots:['주차면','통로','배수로']},
- {f:'floor',k:'대리석 연마 · 광택',title:'[지역] 대리석 바닥 연마 · 광택',meta:'[평수] · [인원]명',scope:['연마','광택','줄눈 주변'],shots:['현관 대리석','거실 바닥','광택 비교']}
-];
-const CHECK=['몰딩 상 · 하부에 도배풀 자국 없음','바닥 구석 · 틈 사이에 먼지 없음','수납장 안을 손으로 쓸었을 때 먼지 안 묻음','욕실 · 주방 수전, 싱크대, 변기 · 세면대에 물때 없음','창틀에 눈에 보이는 먼지 없음','도배 벽면을 손으로 쓸었을 때 분진 안 날림'];
 const $=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tick='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D7A63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>';
-const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
-
-const nav=$('nav'),mb=$('menuBtn');
-mb.addEventListener('click',()=>{const o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o);mb.setAttribute('aria-label',o?'메뉴 닫기':'메뉴 열기');});
-nav.querySelectorAll('ul a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');mb.setAttribute('aria-expanded','false');}));
-
-const box=$('baBox'),r=$('baRange');const setPos=()=>box.style.setProperty('--pos',r.value+'%');r.addEventListener('input',setPos);setPos();
-
-$('fieldGrid').innerHTML=FIELDS.map(f=>`<button type="button" class="field" data-f="${f.id}"><div class="pair"><span class="pb">전</span><span class="pa">후</span></div><b>${esc(f.name)}</b><ul class="subs">${f.subs.map(x=>`<li>${esc(x.n)}</li>`).join('')}</ul></button>`).join('');
+const tick='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D7A63" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>';
+let cur='home';
+function pairHTML(p){return p?`<div class="pair"><span style="background-image:url('${p.b}')">전</span><span style="background-image:url('${p.a}')">후</span></div><p class="cap"><b>${esc(p.n)}</b></p>`:`<div class="pair empty"><span>전</span><span>후</span></div><p class="cap">사진 준비 중입니다.</p>`;}
+function render(){
+ $('tabs').innerHTML=FIELDS.map(f=>`<button type="button" class="chip" role="tab" aria-selected="${f.id===cur}" data-f="${f.id}">${esc(f.name)}</button>`).join('');
+ const f=FIELDS.find(x=>x.id===cur);
+ $('list').innerHTML=f.subs.map((s,i)=>[s,i]).sort((x,y)=>(y[0].photos?1:0)-(x[0].photos?1:0)).map(([s,i])=>`<article class="item" data-i="${i}"><div class="shots"><div class="main">${pairHTML(s.photos&&s.photos[0])}</div>${s.photos&&s.photos.length>1?`<div class="thumbs" aria-label="다른 전후 사진">${s.photos.map((p,j)=>`<button type="button" aria-pressed="${j===0}" data-j="${j}" style="background-image:url('${p.a}')" aria-label="${esc(p.n)} 보기"></button>`).join('')}</div>`:''}</div><div class="info"><h3>${esc(s.n)}</h3><p class="when">${esc(s.when)}</p><ul class="does" aria-label="작업 내용">${s.does.map(d=>`<li>${tick}<span>${esc(d)}</span></li>`).join('')}</ul><button type="button" class="btn line" data-q="${esc(s.n)}">이 청소 견적 요청</button></div></article>`).join('');
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.f;render();});
+$('list').addEventListener('click',e=>{
+ const t=e.target.closest('[data-j]');
+ if(t){const it=t.closest('.item'),s=FIELDS.find(x=>x.id===cur).subs[+it.dataset.i];it.querySelector('.main').innerHTML=pairHTML(s.photos[+t.dataset.j]);it.querySelectorAll('[data-j]').forEach(b=>b.setAttribute('aria-pressed',b===t));return;}
+ const q=e.target.closest('[data-q]');if(q){$('kind').value=q.dataset.q;$('quote').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('size').focus({preventScroll:true});}
+});
+render();
 $('extras').innerHTML='<b>추가 서비스</b>'+EXTRAS.map(x=>`<span>${esc(x)}</span>`).join('')+'<small>어느 청소든 함께 맡기실 수 있습니다. 견적서에 옵션으로 적습니다.</small>';
 $('kind').innerHTML=FIELDS.map(f=>`<optgroup label="${esc(f.name)}">${f.subs.map(x=>`<option>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')+`<optgroup label="추가 서비스">${EXTRAS.map(x=>`<option>${esc(x)}</option>`).join('')}</optgroup>`;
-$('checklist').innerHTML=CHECK.map(c=>`<li>${tick}<span>${esc(c)}</span></li>`).join('');
-
-/* 공간별 청소 안내 */
-let gActive='home';
-function renderGuide(){
- $('gTabs').innerHTML=FIELDS.map(f=>`<button type="button" class="chip" role="tab" aria-selected="${f.id===gActive}" data-g="${f.id}">${esc(f.name)}</button>`).join('');
- const f=FIELDS.find(x=>x.id===gActive);
- $('gGrid').style.setProperty('--n',Math.min(f.subs.length,4));
- $('gGrid').innerHTML=f.subs.map(s=>`<article class="gcard"><h3>${esc(s.n)}</h3><div class="when"><span>이럴 때 필요해요</span><b>${esc(s.when)}</b></div><p class="muted">${esc(s.why)}</p><ul class="does" aria-label="주로 하는 일">${s.does.map(d=>`<li>${esc(d)}</li>`).join('')}</ul><div class="gacts"><button type="button" class="glink" data-q="${esc(s.n)}">견적 요청</button><button type="button" class="glink sub" data-c="${f.id}">사례 보기</button></div></article>`).join('');
-}
-function setGuide(id){gActive=id;renderGuide();}
-$('gTabs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setGuide(b.dataset.g);});
-$('fieldGrid').addEventListener('click',e=>{const b=e.target.closest('.field');if(!b)return;setGuide(b.dataset.f);$('guide').scrollIntoView({behavior:smooth()});});
-$('gGrid').addEventListener('click',e=>{const q=e.target.closest('[data-q]'),c=e.target.closest('[data-c]');
- if(q){$('kind').value=q.dataset.q;$('quote').scrollIntoView({behavior:smooth()});$('size').focus({preventScroll:true});}
- if(c){setField(c.dataset.c);$('cases').scrollIntoView({behavior:smooth()});}});
-renderGuide();
-
-/* 시공 사례 */
-let active='all';
-try{const s=localStorage.getItem('cth-space');if(s&&(s==='all'||FIELDS.some(f=>f.id===s)))active=s;}catch(e){}
-function render(){
- $('filters').innerHTML=[{id:'all',name:'전체'},...FIELDS].map(f=>`<button type="button" class="chip" aria-pressed="${f.id===active}" data-f="${f.id}">${esc(f.name)}</button>`).join('');
- $('caseGrid').innerHTML=CASES.map((c,i)=>[c,i]).filter(([c])=>active==='all'||c.f===active).map(([c,i])=>`<button type="button" class="case" data-i="${i}">${c.cover?`<div class="pair"><span class="pb ph" style="background-image:url('${c.cover[0]}')">전</span><span class="pa ph" style="background-image:url('${c.cover[1]}')">후</span></div>`:'<div class="pair"><span class="pb">전</span><span class="pa">후</span></div>'}<div class="case-body"><span class="cat">${esc(c.k)}</span><span class="case-title">${esc(c.title)}</span><span class="muted">${esc(c.meta)}</span></div></button>`).join('');
-}
-function setField(id){active=id;try{localStorage.setItem('cth-space',id);}catch(e){}render();}
-$('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setField(b.dataset.f);});
-const fg=$('fieldGrid'),step=d=>fg.scrollBy({left:d*210,behavior:smooth()});
-$('fPrev').addEventListener('click',()=>step(-1));$('fNext').addEventListener('click',()=>step(1));
-fg.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){step(1);e.preventDefault();}if(e.key==='ArrowLeft'){step(-1);e.preventDefault();}});
-render();
-
-const dlg=$('caseDlg');let cur=null;
-function openCase(i){const c=CASES[i];cur=c;
- $('dlgCat').textContent=c.k;$('dlgTitle').textContent=c.title;$('dlgLead').textContent=c.lead||'[이 현장을 한 문장으로. 예) 공사 분진이 수납장 안쪽까지 들어간 현장이었습니다.]';
- $('dlgScope').innerHTML=c.scope.map(s=>`<span>${esc(s)}</span>`).join('');
- $('dlgShots').innerHTML=c.shots.map(s=>Array.isArray(s)?`<figure class="shot" style="margin:0;display:flex;flex-direction:column;gap:8px"><div class="pair"><span class="pb ph" style="background-image:url('${s[2]}')">시공 전</span><span class="pa ph" style="background-image:url('${s[3]}')">시공 후</span></div><figcaption><b>${esc(s[0])}</b> · ${esc(s[1])}</figcaption></figure>`:`<figure class="shot" style="margin:0;display:flex;flex-direction:column;gap:8px"><div class="pair"><span class="pb">시공 전</span><span class="pa">시공 후</span></div><figcaption><b>${esc(s)}</b> · [한 줄 설명]</figcaption></figure>`).join('');
- dlg.showModal?dlg.showModal():dlg.setAttribute('open','');}
-const closeDlg=()=>dlg.close?dlg.close():dlg.removeAttribute('open');
-$('caseGrid').addEventListener('click',e=>{const b=e.target.closest('.case');if(b)openCase(+b.dataset.i);});
-$('dlgClose').addEventListener('click',closeDlg);
-dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg();});
-$('dlgCta').addEventListener('click',()=>{if(cur)$('kind').value=cur.k;closeDlg();$('quote').scrollIntoView();$('size').focus({preventScroll:true});});
-
 $('qform').addEventListener('submit',e=>{
  e.preventDefault();const err=$('err'),ph=$('phoneIn').value.trim();
  if(!ph){err.textContent='연락처를 입력해 주세요.';err.hidden=false;$('phoneIn').focus();return;}
