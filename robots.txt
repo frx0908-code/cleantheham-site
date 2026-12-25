@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://malgeumdeoham.co.kr/sitemap.xml
