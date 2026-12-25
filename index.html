@@ -82,6 +82,8 @@ nav ul{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:24
 .ba-note{position:absolute;bottom:16px;left:0;right:0;text-align:center;pointer-events:none}
 .ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
 .ba-box:has(input:focus-visible){outline:3px solid var(--green);outline-offset:3px}
+.ba-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
+.pair span.ph{background-size:cover;background-position:center;color:var(--white);text-shadow:0 1px 4px rgba(0,0,0,.6)}
 @media (max-width:480px){.ba-box{height:280px}}
 .fields{margin-top:48px;display:flex;flex-direction:column;gap:16px}
 .fields-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
@@ -110,14 +112,13 @@ nav ul{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:24
       </div>
       <figure class="ba">
         <div class="ba-box" id="baBox">
-          <div class="ba-before"></div>
+          <img class="ba-img" src="ba-living-after.jpg" alt="인테리어 후 청소를 마친 거실" width="1280" height="720"><div class="ba-before"><img class="ba-img" src="ba-living-before.jpg" alt="청소 전 거실. 보양재와 공사 자재가 남아 있음" width="1280" height="720"></div>
           <span class="ba-tag b">시공 전</span><span class="ba-tag a">시공 후</span>
           <div class="ba-line"></div>
           <div class="ba-knob"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10252A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6"></path><path d="M15 6l6 6-6 6"></path></svg></div>
-          <p class="ba-note">[대표 현장 전후 사진]</p>
-          <input type="range" id="baRange" min="0" max="100" value="50" aria-label="시공 전후 비교 위치">
+                    <input type="range" id="baRange" min="0" max="100" value="50" aria-label="시공 전후 비교 위치">
         </div>
-        <figcaption class="muted">밀어서 전후를 비교해 보세요.</figcaption>
+        <figcaption class="muted">인테리어 후 청소 · 거실<br>밀어서 전후를 비교해 보세요.</figcaption>
       </figure>
     </div>
 
@@ -431,7 +432,7 @@ dialog::backdrop{background:rgba(16,37,42,.55)}
 <dialog id="caseDlg" aria-labelledby="dlgTitle">
   <div class="dlg">
     <div class="dlg-top">
-      <div style="display:flex;flex-direction:column;gap:6px"><span class="cat" id="dlgCat"></span><h2 id="dlgTitle"></h2><p class="muted">[이 현장을 한 문장으로. 예) 공사 분진이 수납장 안쪽까지 들어간 현장이었습니다.]</p></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span class="cat" id="dlgCat"></span><h2 id="dlgTitle"></h2><p class="muted" id="dlgLead"></p></div>
       <button class="x" type="button" id="dlgClose" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
     </div>
     <div class="facts"><div class="fact"><span class="muted">현장 상황</span><b>[평수 · 구조]</b></div><div class="fact"><span class="muted">투입 인원</span><b>[N]명</b></div><div class="fact"><span class="muted">작업 시간</span><b>[N]시간</b></div><div class="fact"><span class="muted">담당 팀장</span><b>[팀장 이름]</b></div></div>
@@ -467,8 +468,8 @@ const FIELDS=[
 ];
 const EXTRAS=['에어컨 · 가전 분해 세척','새집증후군 · 방역','줄눈 · 실리콘 · 탄성코트','계단 · 공용부 청소'];
 const CASES=[
+ {f:'home',k:'인테리어 후 청소',title:'아파트 인테리어 후 청소',meta:'[평수] · [인원]명 · [작업 시간]',lead:'공사가 막 끝나 보양재와 자재가 그대로 남아 있던 현장이었습니다.',scope:['보양재 · 자재 정리','바닥 분진','주방 상판 · 수납장','몰딩 · 창틀','복도 · 현관'],cover:['ba-living-before.jpg','ba-living-after.jpg'],shots:[['거실','보양재와 남은 자재를 걷어 내고 바닥 분진까지 닦았습니다.','ba-living-before.jpg','ba-living-after.jpg'],['주방','상판 위 공구와 자재를 치우고 상판 · 수납장을 닦았습니다.','ba-kitchen-before.jpg','ba-kitchen-after.jpg'],['복도','현관에서 방까지 이어지는 바닥과 문틀 분진을 정리했습니다.','ba-hall-before.jpg','ba-hall-after.jpg']]},
  {f:'home',k:'입주 청소',title:'[지역] 신축 아파트 입주 청소',meta:'[평수] · [인원]명 · [작업 시간]',scope:['전 공간 바닥','시스템장 · 붙박이장','욕실','창틀 · 샷시','베란다'],shots:['시스템장 내부','욕실 수전','창틀 레일']},
- {f:'home',k:'인테리어 후 청소',title:'[지역] 아파트 인테리어 후 청소',meta:'[평수] · [인원]명 · [작업 시간]',scope:['몰딩 도배풀','미세 분진 2회','주방 수납장 안쪽','욕실'],shots:['몰딩 상부','수납장 안쪽','도배 벽면']},
  {f:'home',k:'거주 청소',title:'[지역] 거주 중인 집 청소',meta:'[평수] · [인원]명 · [작업 시간]',scope:['주방 기름때','욕실 물때','가구 위 · 뒤 먼지'],shots:['주방 후드','욕실','거실 바닥']},
  {f:'biz',k:'준공 청소',title:'[지역] 상가 준공 청소',meta:'[평수] · [인원]명 · [작업 시간]',scope:['바닥 시멘트물 · 페인트','전면 유리 스티커','천장 · 조명','화장실'],shots:['매장 바닥','전면 유리','화장실']},
  {f:'biz',k:'사무실 정기 청소',title:'[업종] 사무실 정기 청소',meta:'주 [N]회 · [인원]명',scope:['사무 공간','탕비실','화장실','회의실'],shots:['사무 공간','탕비실','화장실']},
@@ -516,7 +517,7 @@ let active='all';
 try{const s=localStorage.getItem('cth-space');if(s&&(s==='all'||FIELDS.some(f=>f.id===s)))active=s;}catch(e){}
 function render(){
  $('filters').innerHTML=[{id:'all',name:'전체'},...FIELDS].map(f=>`<button type="button" class="chip" aria-pressed="${f.id===active}" data-f="${f.id}">${esc(f.name)}</button>`).join('');
- $('caseGrid').innerHTML=CASES.map((c,i)=>[c,i]).filter(([c])=>active==='all'||c.f===active).map(([c,i])=>`<button type="button" class="case" data-i="${i}"><div class="pair"><span class="pb">전</span><span class="pa">후</span></div><div class="case-body"><span class="cat">${esc(c.k)}</span><span class="case-title">${esc(c.title)}</span><span class="muted">${esc(c.meta)}</span></div></button>`).join('');
+ $('caseGrid').innerHTML=CASES.map((c,i)=>[c,i]).filter(([c])=>active==='all'||c.f===active).map(([c,i])=>`<button type="button" class="case" data-i="${i}">${c.cover?`<div class="pair"><span class="pb ph" style="background-image:url('${c.cover[0]}')">전</span><span class="pa ph" style="background-image:url('${c.cover[1]}')">후</span></div>`:'<div class="pair"><span class="pb">전</span><span class="pa">후</span></div>'}<div class="case-body"><span class="cat">${esc(c.k)}</span><span class="case-title">${esc(c.title)}</span><span class="muted">${esc(c.meta)}</span></div></button>`).join('');
 }
 function setField(id){active=id;try{localStorage.setItem('cth-space',id);}catch(e){}render();}
 $('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)setField(b.dataset.f);});
@@ -527,9 +528,9 @@ render();
 
 const dlg=$('caseDlg');let cur=null;
 function openCase(i){const c=CASES[i];cur=c;
- $('dlgCat').textContent=c.k;$('dlgTitle').textContent=c.title;
+ $('dlgCat').textContent=c.k;$('dlgTitle').textContent=c.title;$('dlgLead').textContent=c.lead||'[이 현장을 한 문장으로. 예) 공사 분진이 수납장 안쪽까지 들어간 현장이었습니다.]';
  $('dlgScope').innerHTML=c.scope.map(s=>`<span>${esc(s)}</span>`).join('');
- $('dlgShots').innerHTML=c.shots.map(s=>`<figure class="shot" style="margin:0;display:flex;flex-direction:column;gap:8px"><div class="pair"><span class="pb">시공 전</span><span class="pa">시공 후</span></div><figcaption><b>${esc(s)}</b> · [한 줄 설명]</figcaption></figure>`).join('');
+ $('dlgShots').innerHTML=c.shots.map(s=>Array.isArray(s)?`<figure class="shot" style="margin:0;display:flex;flex-direction:column;gap:8px"><div class="pair"><span class="pb ph" style="background-image:url('${s[2]}')">시공 전</span><span class="pa ph" style="background-image:url('${s[3]}')">시공 후</span></div><figcaption><b>${esc(s[0])}</b> · ${esc(s[1])}</figcaption></figure>`:`<figure class="shot" style="margin:0;display:flex;flex-direction:column;gap:8px"><div class="pair"><span class="pb">시공 전</span><span class="pa">시공 후</span></div><figcaption><b>${esc(s)}</b> · [한 줄 설명]</figcaption></figure>`).join('');
  dlg.showModal?dlg.showModal():dlg.setAttribute('open','');}
 const closeDlg=()=>dlg.close?dlg.close():dlg.removeAttribute('open');
 $('caseGrid').addEventListener('click',e=>{const b=e.target.closest('.case');if(b)openCase(+b.dataset.i);});
