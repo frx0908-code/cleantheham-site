@@ -217,6 +217,29 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .rv-text{font-size:15px;color:var(--n70)}
 @media (max-width:600px){#reviews .rv{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:6px;scrollbar-width:none}#reviews .rv::-webkit-scrollbar{display:none}#reviews .rv li{flex:0 0 86%;scroll-snap-align:center}}
 @media (max-width:600px){.swipe2{display:block;font-size:14px;color:var(--n70);margin-top:4px}}
+
+/* 휴대폰 옆으로 넘기기 안내: 처음 보일 때 살짝 밀림 + 점 + 화살표 + 오른쪽 흐림 */
+.car-wrap{position:relative;width:100%}
+.car-nav{display:none}
+@media (max-width:600px){
+  .car-wrap::after{content:"";position:absolute;top:0;right:-1px;bottom:6px;width:40px;pointer-events:none;background:linear-gradient(to right,transparent,var(--car-bg,#fff));transition:opacity .3s}
+  .car-wrap.end::after{opacity:0}
+  .dark .car-wrap{--car-bg:var(--navy)}
+  .car-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;width:100%}
+  .car-btn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--n12);background:var(--white);color:var(--navy);display:grid;place-items:center;font:inherit;cursor:pointer;box-shadow:0 2px 8px rgba(16,37,42,.12)}
+  .dark .car-btn{background:rgba(255,255,255,.1);border-color:var(--w14);color:var(--white);box-shadow:none}
+  .car-btn.next{background:var(--green);border-color:var(--green);color:var(--white)}
+  .car-btn:disabled{opacity:.35;cursor:default}
+  .car-mid{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:120px}
+  .car-dots{display:flex;gap:6px}
+  .car-dots i{width:7px;height:7px;border-radius:99px;background:var(--n12);transition:width .25s,background .25s}
+  .dark .car-dots i{background:var(--w14)}
+  .car-dots i.on{width:22px;background:var(--green)}
+  .dark .car-dots i.on{background:var(--mint)}
+  .car-txt{font-size:13px;color:var(--n70)}.dark .car-txt{color:var(--w75)}
+  .car-btn.next.pulse{animation:carPulse 1.6s ease-out 2}
+}
+@keyframes carPulse{0%{box-shadow:0 0 0 0 rgba(29,122,99,.55)}100%{box-shadow:0 0 0 14px rgba(29,122,99,0)}}
 </style>
 </head>
 <body>
@@ -275,7 +298,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <li><span class="stag">개학 전 대청소</span><p>방학 동안 대청소를 맡겼는데, 개학 날 보니 <em>교실 구석과 화장실은 그대로</em>였어요. 아이들 쓰는 곳이라 더 속상했어요.</p><span class="who">학교 · 방학 대청소</span></li>
       <li><span class="stag">재질 손상 · AS</span><p>대리석 광택을 맡겼는데 오히려 <em>뿌연 얼룩이 생겼어요.</em> 원래 그런 거라더니, 다시 연락하니 서로 미루다 끊겼어요.</p><span class="who">바닥 관리 · 대리석</span></li>
     </ul>
-    <p class="swipe" aria-hidden="true">옆으로 넘겨 보세요 →</p>
     <p class="end">청소비는 두 번 내고,<br><span class="hurt">하루는 통째로 날렸습니다.</span></p>
     <p class="muted" style="margin-top:8px">청소 서비스 피해구제 신청은 해마다 늘고 있습니다.</p>
     <div class="stats">
@@ -376,7 +398,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <h2>먼저 맡겨 보신 분들의<br>이야기입니다</h2>
     <p class="muted">저희 팀이 직접 받은 후기입니다.</p>
     <ul class="rv" id="rvList"></ul>
-    <p class="swipe2" aria-hidden="true">옆으로 넘겨 보세요 →</p>
     <a class="btn line rv-more" href="reviews.html">후기 전체 보기 →</a>
   </div>
 </section>
@@ -419,6 +440,28 @@ document.getElementById('proof').innerHTML=PROOF.map(x=>`<figure><div class="ba2
  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  document.getElementById('rvList').innerHTML=R.slice(0,6).map(r=>`<li><div class="rv-top"><span class="rv-from">${esc(r.from||r.type||'고객 후기')}</span>${r.stars?`<span class="rv-stars" aria-label="별점 ${r.stars}점">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span>`:''}</div>${r.quote?`<p class="rv-q" data-nobr>“${esc(r.quote)}”</p>`:''}${(r.pain||r.fix)?`<dl class="rv-pf" data-nobr>${r.pain?`<div class="p"><dt>고민</dt><dd>${esc(r.pain)}</dd></div>`:''}${r.fix?`<div class="f"><dt>해결</dt><dd>${esc(r.fix)}</dd></div>`:''}</dl>`:''}${r.img?`<a class="rv-shot" href="${esc(r.img)}" target="_blank" rel="noopener"><img src="${esc(r.img)}" alt="후기 원본 화면" loading="lazy"></a>`:''}${r.text?`<p class="rv-text">${esc(r.text)}</p>`:''}${[r.place,r.date].some(Boolean)||r.url||r.lead?`<p class="rv-meta">${esc([r.place,r.date].filter(Boolean).join(' · '))}${r.url?` · <a href="${esc(r.url)}" target="_blank" rel="noopener">원문</a>`:''}</p>`:''}</li>`).join('');
  document.getElementById('reviews').hidden=false;}}
+</script>
+<script>
+/* 휴대폰 카드 넘기기 안내 */
+(()=>{const mq=matchMedia('(max-width:600px)');const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setup(ul){if(ul.dataset.car)return;const n=ul.children.length;if(n<2)return;ul.dataset.car=1;
+ const wrap=document.createElement('div');wrap.className='car-wrap';ul.before(wrap);wrap.appendChild(ul);
+ const nav=document.createElement('div');nav.className='car-nav';nav.setAttribute('data-nobr','');
+ nav.innerHTML='<button type="button" class="car-btn prev" aria-label="이전 카드">←</button><div class="car-mid"><div class="car-dots">'+'<i></i>'.repeat(n)+'</div><span class="car-txt"></span></div><button type="button" class="car-btn next pulse" aria-label="다음 카드">→</button>';
+ wrap.after(nav);const dots=[...nav.querySelectorAll('i')],txt=nav.querySelector('.car-txt'),pv=nav.querySelector('.prev'),nx=nav.querySelector('.next');let touched=false,nudging=false;
+ const step=()=>ul.children[1].offsetLeft-ul.children[0].offsetLeft;
+ const idx=()=>Math.round(ul.scrollLeft/step());
+ function upd(){const i=Math.min(n-1,Math.max(0,idx()));dots.forEach((d,k)=>d.classList.toggle('on',k===i));txt.textContent=touched?`${i+1} / ${n}`:`옆으로 넘겨 보세요 · ${i+1} / ${n}`;pv.disabled=i===0;nx.disabled=i===n-1;wrap.classList.toggle('end',ul.scrollLeft+ul.clientWidth>=ul.scrollWidth-4);}
+ const go=d=>{touched=true;nx.classList.remove('pulse');ul.scrollBy({left:d*step(),behavior:calm?'auto':'smooth'});};
+ pv.onclick=()=>go(-1);nx.onclick=()=>go(1);
+ let t;ul.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{if(ul.scrollLeft>10&&!nudging){touched=true;nx.classList.remove('pulse');}upd();},60);},{passive:true});
+ upd();
+ if(!calm&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&!touched&&ul.scrollLeft<5){io.disconnect();setTimeout(()=>{nudging=true;ul.style.scrollSnapType='none';ul.scrollTo({left:70,behavior:'smooth'});setTimeout(()=>{ul.scrollTo({left:0,behavior:'smooth'});setTimeout(()=>{ul.style.scrollSnapType='';nudging=false;upd();},500);},550);},350);}});},{threshold:.6});io.observe(ul);}
+}
+function init(){if(!mq.matches)return;document.querySelectorAll('.stories, #reviews .rv').forEach(ul=>{if(ul.offsetParent!==null)setup(ul);});}
+const r=document.getElementById('reviews');if(r)new MutationObserver(init).observe(r,{attributes:true,attributeFilter:['hidden']});
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();mq.addEventListener('change',init);setTimeout(init,300);
+})();
 </script>
 <style>
 /* 모바일 줄바꿈 규칙: 문장이 끝나면 다음 문장은 새 줄에서 (PC는 이어서) */
