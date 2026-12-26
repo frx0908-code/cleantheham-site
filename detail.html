@@ -41,6 +41,11 @@ a{color:inherit}:focus-visible{outline:3px solid var(--green);outline-offset:3px
 .item.nophoto{grid-template-columns:1fr}.item.nophoto .shots{display:none}
 .item.nophoto .info::after{content:"전후 사진은 현장을 마치는 대로 올립니다";display:block;margin-top:4px;font-size:13px;color:var(--n70)}
 @media (min-width:761px){#list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}#list .item:not(.nophoto){grid-column:1/-1}}
+.sites{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.sites::-webkit-scrollbar{display:none}
+.site{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--n12);background:var(--white);color:var(--navy);font:inherit;font-size:14px;cursor:pointer}
+.site[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--white);font-weight:700}
+.site.more{border-style:dashed;color:var(--green);font-weight:700}
+.sitecap{font-size:14px;font-weight:700;color:var(--n70)}
 </style>
 </head>
 <body>
@@ -194,8 +199,7 @@ const FIELDS=[
   {n:'입주 청소',when:'새 집에 들어가기 전, 짐이 들어오기 전',does:['공사 분진 · 생활 때 제거','수납장 · 붙박이장 안','창틀 · 샷시 레일','욕실 · 주방 물때']},
   {n:'이사 청소',when:'살던 집을 비우고 나갈 때',does:['가구 자리 먼지','주방 기름때','욕실 물때','베란다']},
   {n:'거주 청소',when:'살고 있는 집을 한 번에 대청소하고 싶을 때',does:['주방 후드 · 기름때','욕실 물때 · 곰팡이','가구 위 · 뒤 먼지']},
-  {n:'인테리어 후 청소',when:'도배, 바닥, 부분 공사가 끝난 뒤',does:['보양재 · 남은 자재 정리','바닥 미세 분진','몰딩 도배풀 · 창틀','주방 상판 · 수납장 안쪽'],
-   photos:[P('주방','ba-kitchen-before.jpg','ba-kitchen-after.jpg'),P('거실 창가','ba-room-before.jpg','ba-room-after.jpg'),P('거실','ba-living-before.jpg','ba-living-after.jpg'),P('거실 · 복도','ba-hall-before.jpg','ba-hall-after.jpg')]}]},
+  {n:'인테리어 후 청소',when:'도배, 바닥, 부분 공사가 끝난 뒤',does:['보양재 · 남은 자재 정리','바닥 미세 분진','몰딩 도배풀 · 창틀','주방 상판 · 수납장 안쪽']}]},
  {id:'biz',name:'상가 · 사무실',subs:[
   {n:'준공 청소',when:'새 건물, 새 매장 공사가 끝나고 문 열기 전',does:['바닥 시멘트물 · 페인트','보호 필름 · 유리 스티커','천장 · 조명','화장실']},
   {n:'상가 청소',when:'매장을 옮기거나 영업 중 쌓인 때를 정리할 때',does:['매장 바닥','출입문 · 전면 유리','진열대 주변','화장실']},
@@ -222,19 +226,30 @@ const tick='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="
 let cur='home';
 const fromHash=()=>{const h=location.hash.slice(1);if(FIELDS.some(f=>f.id===h)){cur=h;return true;}return false;};fromHash();
 function pairHTML(p){const arrow='<div class="arrow" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>';return p?`<div class="ba2"><div class="shot b"><img src="${p.b}" alt="청소 전" loading="lazy"><span class="lb b">청소 전</span></div>${arrow}<div class="shot a"><img src="${p.a}" alt="청소 후" loading="lazy"><span class="lb a">청소 후</span></div></div>${p.n?`<p class="cap"><b>${esc(p.n)}</b></p>`:''}`:`<div class="ba2 empty"><div class="shot">사진 준비 중입니다</div></div>`;}
+const ST={};/* 카드별 선택 상태: {site, pair, all} */
+const ym=d=>{const m=/^(\d{4})-(\d{2})/.exec(d||'');return m?`${m[1].slice(2)}.${m[2]}`:'';};
+const siteLabel=(x,k)=>[x.place,x.size,ym(x.date)].filter(Boolean).join(' · ')||`현장 ${k+1}`;
+function shotsHTML(s,i){if(!s.sites.length)return '';const st=ST[i]||(ST[i]={site:0,pair:0,all:false});const site=s.sites[st.site]||s.sites[0],pairs=site.pairs||[],p=pairs[st.pair]||pairs[0];
+ const MAX=5,list=st.all?s.sites:s.sites.slice(0,MAX);
+ const chips=s.sites.length>1?`<div class="sites" role="group" aria-label="현장 고르기">${list.map((x,k)=>`<button type="button" class="site" data-s="${k}" aria-pressed="${k===st.site}">${esc(siteLabel(x,k))}</button>`).join('')}${s.sites.length>MAX?`<button type="button" class="site more" data-more>${st.all?'접기':`현장 더 보기 +${s.sites.length-MAX}`}</button>`:''}</div>`:(siteLabel(site,0)!=='현장 1'?`<p class="sitecap">${esc(siteLabel(site,0))}</p>`:'');
+ const thumbs=pairs.length>1?`<div class="thumbs" aria-label="공간별 전후 사진">${pairs.map((q,j)=>`<button type="button" aria-pressed="${j===st.pair}" data-j="${j}" style="background-image:url('${esc(q.a)}')" aria-label="${esc(q.name||'사진')} 보기"></button>`).join('')}</div>`:'';
+ return chips+`<div class="main">${pairHTML(p&&{b:p.b,a:p.a,n:p.name})}</div>`+thumbs;}
 function render(){
  $('tabs').innerHTML=FIELDS.map(f=>`<button type="button" class="chip" role="tab" aria-selected="${f.id===cur}" data-f="${f.id}">${esc(f.name)}</button>`).join('');
  const f=FIELDS.find(x=>x.id===cur);
- $('list').innerHTML=f.subs.map((s,i)=>[s,i]).sort((x,y)=>(y[0].photos?1:0)-(x[0].photos?1:0)).map(([s,i])=>`<article class="item${s.photos?'':' nophoto'}" data-i="${i}">${s.photos?'':''}<div class="shots"><div class="main">${pairHTML(s.photos&&s.photos[0])}</div>${s.photos&&s.photos.length>1?`<div class="thumbs" aria-label="다른 전후 사진">${s.photos.map((p,j)=>`<button type="button" aria-pressed="${j===0}" data-j="${j}" style="background-image:url('${p.a}')" aria-label="${esc(p.n)} 보기"></button>`).join('')}</div>`:''}</div><div class="info"><h3>${esc(s.n)}</h3><p class="when">${esc(s.when)}</p><ul class="does" aria-label="작업 내용">${s.does.map(d=>`<li>${tick}<span>${esc(d)}</span></li>`).join('')}</ul><button type="button" class="btn line" data-q="${esc(s.n)}">이 청소 견적 요청</button></div></article>`).join('');
+ $('list').innerHTML=f.subs.map((s,i)=>[s,i]).sort((x,y)=>(y[0].sites.length?1:0)-(x[0].sites.length?1:0)).map(([s,i])=>`<article class="item${s.sites.length?'':' nophoto'}" data-i="${i}"><div class="shots">${shotsHTML(s,i)}</div><div class="info"><h3>${esc(s.n)}</h3><p class="when">${esc(s.when)}</p><ul class="does" aria-label="작업 내용">${s.does.map(d=>`<li>${tick}<span>${esc(d)}</span></li>`).join('')}</ul><button type="button" class="btn line" data-q="${esc(s.n)}">이 청소 견적 요청</button></div></article>`).join('');
 }
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.f;render();});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.f;for(const k in ST)delete ST[k];render();});
 $('list').addEventListener('click',e=>{
- const t=e.target.closest('[data-j]');
- if(t){const it=t.closest('.item'),s=FIELDS.find(x=>x.id===cur).subs[+it.dataset.i];it.querySelector('.main').innerHTML=pairHTML(s.photos[+t.dataset.j]);it.querySelectorAll('[data-j]').forEach(b=>b.setAttribute('aria-pressed',b===t));return;}
+ const it=e.target.closest('.item');if(it){const i=+it.dataset.i,s=FIELDS.find(x=>x.id===cur).subs[i],st=ST[i];
+  const t=e.target.closest('[data-j]'),c=e.target.closest('[data-s]'),m=e.target.closest('[data-more]');
+  if(t||c||m){if(t)st.pair=+t.dataset.j;if(c){st.site=+c.dataset.s;st.pair=0;}if(m)st.all=!st.all;it.querySelector('.shots').innerHTML=shotsHTML(s,i);return;}}
  const q=e.target.closest('[data-q]');if(q){$('kind').value=q.dataset.q;$('quote').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});$('size').focus({preventScroll:true});}
 });
+FIELDS.forEach(f=>f.subs.forEach(x=>x.sites=[]));
 render();
-addEventListener('hashchange',()=>{if(fromHash())render();});
+fetch('data/sites.json?t='+Date.now()).then(r=>r.ok?r.json():{sites:[]}).then(d=>{(d.sites||[]).forEach(x=>{for(const f of FIELDS)for(const sub of f.subs)if(sub.n===x.type&&x.pairs&&x.pairs.length)sub.sites.push(x);});for(const k in ST)delete ST[k];render();}).catch(()=>{});
+addEventListener('hashchange',()=>{if(fromHash()){for(const k in ST)delete ST[k];render();}});
 $('extras').innerHTML='<b>추가 서비스</b>'+EXTRAS.map(x=>`<span>${esc(x)}</span>`).join('')+'<small>어느 청소든 함께 맡기실 수 있습니다. 견적서에 옵션으로 적습니다.</small>';
 $('kind').innerHTML=FIELDS.map(f=>`<optgroup label="${esc(f.name)}">${f.subs.map(x=>`<option>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')+`<optgroup label="추가 서비스">${EXTRAS.map(x=>`<option>${esc(x)}</option>`).join('')}</optgroup>`;
 $('qform').addEventListener('submit',e=>{

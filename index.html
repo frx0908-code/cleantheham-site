@@ -391,7 +391,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </section>
 
 
-<!-- 5-1. 고객 후기 (reviews.js에 후기가 있을 때만 보임) -->
+<!-- 5-1. 고객 후기 (data/reviews.json에 후기가 있을 때만 보임) -->
 <section class="band" id="reviews" hidden>
   <div class="wrap center">
     <p class="eyebrow">고객 후기</p>
@@ -429,17 +429,18 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </script>
 <script>
 /* 청소 종류별 대표 전후 한 쌍씩. 사진이 생기면 여기에 한 줄씩 추가 */
-{const PROOF=[
-  {type:'인테리어 후 청소',b:'ba-kitchen-before.jpg',a:'ba-kitchen-after.jpg'}
-];
-document.getElementById('proof').innerHTML=PROOF.map(x=>`<figure><div class="ba2"><div class="shot b"><img src="${x.b}" alt="${x.type} 청소 전" loading="lazy"><span class="lb b">청소 전</span></div><div class="arrow" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><div class="shot a"><img src="${x.a}" alt="${x.type} 청소 후" loading="lazy"><span class="lb a">청소 후</span></div></div><figcaption class="ptype">${x.type}</figcaption></figure>`).join('');}
+{const draw=PROOF=>{document.getElementById('proof').innerHTML=PROOF.map(x=>`<figure><div class="ba2"><div class="shot b"><img src="${x.b}" alt="${x.type} 청소 전" loading="lazy"><span class="lb b">청소 전</span></div><div class="arrow" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><div class="shot a"><img src="${x.a}" alt="${x.type} 청소 후" loading="lazy"><span class="lb a">청소 후</span></div></div><figcaption class="ptype">${x.type}</figcaption></figure>`).join('');};
+draw([{type:'인테리어 후 청소',b:'ba-kitchen-before.jpg',a:'ba-kitchen-after.jpg'}]);
+/* 청소 종류마다 대표 한 쌍: 대표로 표시한 현장 → 없으면 가장 최근 현장의 첫 사진 */
+fetch('data/sites.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.sites||!d.sites.length)return;const seen=new Map();
+ d.sites.forEach(x=>{if(!x.pairs||!x.pairs.length)return;const cur=seen.get(x.type);if(!cur||(x.featured&&!cur.featured))seen.set(x.type,x);});
+ const L=[...seen.values()].slice(0,6).map(x=>({type:x.type,b:x.pairs[0].b,a:x.pairs[0].a}));if(L.length)draw(L);}).catch(()=>{});}
 </script>
-<script src="reviews.js"></script>
 <script>
-{const R=window.REVIEWS||[];if(R.length){
+fetch('data/reviews.json?t='+Date.now()).then(r=>r.ok?r.json():{reviews:[]}).then(d=>{const R=d.reviews||[];if(!R.length)return;
  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  document.getElementById('rvList').innerHTML=R.slice(0,6).map(r=>`<li><div class="rv-top"><span class="rv-from">${esc(r.from||r.type||'고객 후기')}</span>${r.stars?`<span class="rv-stars" aria-label="별점 ${r.stars}점">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span>`:''}</div>${r.quote?`<p class="rv-q" data-nobr>“${esc(r.quote)}”</p>`:''}${(r.pain||r.fix)?`<dl class="rv-pf" data-nobr>${r.pain?`<div class="p"><dt>고민</dt><dd>${esc(r.pain)}</dd></div>`:''}${r.fix?`<div class="f"><dt>해결</dt><dd>${esc(r.fix)}</dd></div>`:''}</dl>`:''}${r.img?`<a class="rv-shot" href="${esc(r.img)}" target="_blank" rel="noopener"><img src="${esc(r.img)}" alt="후기 원본 화면" loading="lazy"></a>`:''}${r.text?`<p class="rv-text">${esc(r.text)}</p>`:''}${[r.place,r.date].some(Boolean)||r.url||r.lead?`<p class="rv-meta">${esc([r.place,r.date].filter(Boolean).join(' · '))}${r.url?` · <a href="${esc(r.url)}" target="_blank" rel="noopener">원문</a>`:''}</p>`:''}</li>`).join('');
- document.getElementById('reviews').hidden=false;}}
+ document.getElementById('reviews').hidden=false;}).catch(()=>{});
 </script>
 <script>
 /* 휴대폰 카드 넘기기 안내 */
