@@ -1,0 +1,34 @@
+{
+ "sites": [
+  {
+   "id": "s20261225-int",
+   "type": "인테리어 후 청소",
+   "place": "",
+   "size": "",
+   "date": "2026-12",
+   "featured": true,
+   "pairs": [
+    {
+     "name": "주방",
+     "b": "ba-kitchen-before.jpg",
+     "a": "ba-kitchen-after.jpg"
+    },
+    {
+     "name": "거실 창가",
+     "b": "ba-room-before.jpg",
+     "a": "ba-room-after.jpg"
+    },
+    {
+     "name": "거실",
+     "b": "ba-living-before.jpg",
+     "a": "ba-living-after.jpg"
+    },
+    {
+     "name": "거실 · 복도",
+     "b": "ba-hall-before.jpg",
+     "a": "ba-hall-after.jpg"
+    }
+   ]
+  }
+ ]
+}
