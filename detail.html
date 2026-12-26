@@ -38,6 +38,9 @@ a{color:inherit}:focus-visible{outline:3px solid var(--green);outline-offset:3px
 .card{padding:28px;border-radius:18px;background:var(--white);border:1px solid var(--n12);display:flex;flex-direction:column;gap:10px}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.pair span{display:flex;align-items:flex-end;padding:10px;font-weight:700}.pb{background:var(--n18)}.pa{background:var(--g12);justify-content:flex-end}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.item.nophoto{grid-template-columns:1fr}.item.nophoto .shots{display:none}
+.item.nophoto .info::after{content:"전후 사진은 현장을 마치는 대로 올립니다";display:block;margin-top:4px;font-size:13px;color:var(--n70)}
+@media (min-width:761px){#list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}#list .item:not(.nophoto){grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -96,8 +99,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 </header>
 <main id="top">
 <section class="top"><div class="wrap head" style="margin-bottom:16px">
-  <h2>공간별 청소, 전후로 보세요</h2>
-  <p class="muted">공간을 고르면 청소 종류별 전후 사진과 작업 내용이 나옵니다.</p>
+  <h2>공간별 청소, 한눈에 보세요</h2>
+  <p class="muted">공간을 고르면 청소 종류별 작업 내용을 볼 수 있습니다. 전후 사진은 현장을 마칠 때마다 올리고 있습니다.</p>
 </div></section>
 <nav class="tabs" aria-label="공간 고르기"><div class="wrap" role="tablist" id="tabs"></div></nav>
 <section><div class="wrap list" id="list" role="tabpanel"></div></section>
@@ -192,7 +195,7 @@ const FIELDS=[
   {n:'이사 청소',when:'살던 집을 비우고 나갈 때',does:['가구 자리 먼지','주방 기름때','욕실 물때','베란다']},
   {n:'거주 청소',when:'살고 있는 집을 한 번에 대청소하고 싶을 때',does:['주방 후드 · 기름때','욕실 물때 · 곰팡이','가구 위 · 뒤 먼지']},
   {n:'인테리어 후 청소',when:'도배, 바닥, 부분 공사가 끝난 뒤',does:['보양재 · 남은 자재 정리','바닥 미세 분진','몰딩 도배풀 · 창틀','주방 상판 · 수납장 안쪽'],
-   photos:[P('','ba-kitchen-before.jpg','ba-kitchen-after.jpg')]}]},
+   photos:[P('주방','ba-kitchen-before.jpg','ba-kitchen-after.jpg'),P('거실 창가','ba-room-before.jpg','ba-room-after.jpg'),P('거실','ba-living-before.jpg','ba-living-after.jpg'),P('거실 · 복도','ba-hall-before.jpg','ba-hall-after.jpg')]}]},
  {id:'biz',name:'상가 · 사무실',subs:[
   {n:'준공 청소',when:'새 건물, 새 매장 공사가 끝나고 문 열기 전',does:['바닥 시멘트물 · 페인트','보호 필름 · 유리 스티커','천장 · 조명','화장실']},
   {n:'상가 청소',when:'매장을 옮기거나 영업 중 쌓인 때를 정리할 때',does:['매장 바닥','출입문 · 전면 유리','진열대 주변','화장실']},
@@ -222,7 +225,7 @@ function pairHTML(p){const arrow='<div class="arrow" aria-hidden="true"><svg wid
 function render(){
  $('tabs').innerHTML=FIELDS.map(f=>`<button type="button" class="chip" role="tab" aria-selected="${f.id===cur}" data-f="${f.id}">${esc(f.name)}</button>`).join('');
  const f=FIELDS.find(x=>x.id===cur);
- $('list').innerHTML=f.subs.map((s,i)=>[s,i]).sort((x,y)=>(y[0].photos?1:0)-(x[0].photos?1:0)).map(([s,i])=>`<article class="item" data-i="${i}"><div class="shots"><div class="main">${pairHTML(s.photos&&s.photos[0])}</div>${s.photos&&s.photos.length>1?`<div class="thumbs" aria-label="다른 전후 사진">${s.photos.map((p,j)=>`<button type="button" aria-pressed="${j===0}" data-j="${j}" style="background-image:url('${p.a}')" aria-label="${esc(p.n)} 보기"></button>`).join('')}</div>`:''}</div><div class="info"><h3>${esc(s.n)}</h3><p class="when">${esc(s.when)}</p><ul class="does" aria-label="작업 내용">${s.does.map(d=>`<li>${tick}<span>${esc(d)}</span></li>`).join('')}</ul><button type="button" class="btn line" data-q="${esc(s.n)}">이 청소 견적 요청</button></div></article>`).join('');
+ $('list').innerHTML=f.subs.map((s,i)=>[s,i]).sort((x,y)=>(y[0].photos?1:0)-(x[0].photos?1:0)).map(([s,i])=>`<article class="item${s.photos?'':' nophoto'}" data-i="${i}">${s.photos?'':''}<div class="shots"><div class="main">${pairHTML(s.photos&&s.photos[0])}</div>${s.photos&&s.photos.length>1?`<div class="thumbs" aria-label="다른 전후 사진">${s.photos.map((p,j)=>`<button type="button" aria-pressed="${j===0}" data-j="${j}" style="background-image:url('${p.a}')" aria-label="${esc(p.n)} 보기"></button>`).join('')}</div>`:''}</div><div class="info"><h3>${esc(s.n)}</h3><p class="when">${esc(s.when)}</p><ul class="does" aria-label="작업 내용">${s.does.map(d=>`<li>${tick}<span>${esc(d)}</span></li>`).join('')}</ul><button type="button" class="btn line" data-q="${esc(s.n)}">이 청소 견적 요청</button></div></article>`).join('');
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.f;render();});
 $('list').addEventListener('click',e=>{
