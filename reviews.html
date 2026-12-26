@@ -47,6 +47,12 @@ h1{font-size:var(--l);line-height:1.25;letter-spacing:-.02em}
 footer{background:var(--navy);color:rgba(255,255,255,.78);padding-block:32px;font-size:14px}
 @media (max-width:640px){.rv{grid-template-columns:1fr}}
 .rv-shot{display:block;border-radius:10px;overflow:hidden;border:1px solid var(--n12);max-height:320px}.rv-shot img{display:block;width:100%;height:auto}
+.rv-q{font-weight:700;font-size:18px;line-height:1.45;color:var(--navy)}
+.rv-pf{margin:0;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45;padding:12px 14px;border-radius:12px;background:var(--n04)}
+.rv-pf div{display:flex;gap:10px;align-items:baseline}.rv-pf dt{flex:none;font-weight:700;font-size:13px;padding:1px 8px;border-radius:6px}.rv-pf dd{margin:0}
+.rv-pf .p dt{background:rgba(200,70,55,.12);color:#B23A2C}.rv-pf .p dd{color:var(--n70)}
+.rv-pf .f dt{background:var(--green);color:var(--white)}.rv-pf .f dd{font-weight:700;color:var(--green)}
+.rv-text{font-size:15px;color:var(--n70)}
 </style>
 </head>
 <body>
@@ -67,7 +73,7 @@ function render(){
  $('filters').innerHTML=R.length>1?types.map(t=>`<button type="button" class="chip" aria-pressed="${t===cur}" data-t="${esc(t)}">${esc(t)}</button>`).join(''):'';
  const L=R.filter(r=>cur==='전체'||r.type===cur);
  $('empty').hidden=!!R.length;
- $('rvList').innerHTML=L.map(r=>`<li><div class="rv-top">${r.from?`<span class="rv-from">${esc(r.from)}</span>`:`<span class="rv-from">${esc(r.type||'고객 후기')}</span>`}${r.stars?`<span class="rv-stars" aria-label="별점 ${r.stars}점">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span>`:''}</div>${r.img?`<a class="rv-shot" href="${esc(r.img)}" target="_blank" rel="noopener"><img src="${esc(r.img)}" alt="후기 원본 화면" loading="lazy"></a>`:''}${r.text?`<p class="rv-text">${esc(r.text)}</p>`:''}<p class="rv-meta">${esc([r.type,r.place,r.date,r.lead&&('담당 '+r.lead+' 팀장')].filter(Boolean).join(' · '))}${r.url?` · <a href="${esc(r.url)}" target="_blank" rel="noopener">원문</a>`:''}</p></li>`).join('');
+ $('rvList').innerHTML=L.map(r=>`<li><div class="rv-top"><span class="rv-from">${esc(r.from||r.type||'고객 후기')}</span>${r.stars?`<span class="rv-stars" aria-label="별점 ${r.stars}점">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span>`:''}</div>${r.quote?`<p class="rv-q" data-nobr>“${esc(r.quote)}”</p>`:''}${(r.pain||r.fix)?`<dl class="rv-pf" data-nobr>${r.pain?`<div class="p"><dt>고민</dt><dd>${esc(r.pain)}</dd></div>`:''}${r.fix?`<div class="f"><dt>해결</dt><dd>${esc(r.fix)}</dd></div>`:''}</dl>`:''}${r.img?`<a class="rv-shot" href="${esc(r.img)}" target="_blank" rel="noopener"><img src="${esc(r.img)}" alt="후기 원본 화면" loading="lazy"></a>`:''}${r.text?`<p class="rv-text">${esc(r.text)}</p>`:''}${[r.place,r.date].some(Boolean)||r.url||r.lead?`<p class="rv-meta">${esc([r.place,r.date,r.lead&&('담당 '+r.lead+' 팀장')].filter(Boolean).join(' · '))}${r.url?` · <a href="${esc(r.url)}" target="_blank" rel="noopener">원문</a>`:''}</p>`:''}</li>`).join('');
 }
 $('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){cur=b.dataset.t;render();}});
 render();}
